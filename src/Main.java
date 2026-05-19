@@ -1,41 +1,34 @@
 public class Main {
-
     public static void main(String[] args) {
-        WeightedGraph<String> weightedGraph = new WeightedGraph<>(true);
-        fillWithWeights(weightedGraph);
+        WeightedGraph<String> network = new WeightedGraph<>(true);
+        populateGraph(network);
 
-        System.out.println("Dijkstra:");
-        Search<String> djk = new DijkstraSearch<>(weightedGraph, "Almaty");
-        outputPath(djk, "Kyzylorda");
+        Vertex<String> source = network.getVertex("Almaty");
+        Vertex<String> destination = network.getVertex("Kyzylorda");
 
+        if (source == null || destination == null) {
+            System.out.println("Error: One of the specified cities was not found.");
+            return;
+        }
 
-        System.out.println("--------------------------------");
+        System.out.println("=== Dijkstra Shortest Path ===");
+        Search<String> dijkstra = new DijkstraSearch<>(network, source);
+        printRoute(dijkstra, destination);
 
-        UnweightedGraph<String> graph = new UnweightedGraph<>(true);
-        fillWithoutWeights(graph);
+        System.out.println("\n======================\n");
 
-        System.out.println("DFS:");
-        Search<String> dfs = new DepthFirstSearch<>(graph, "Almaty");
-        outputPath(dfs, "Kyzylorda");
+        System.out.println("=== Depth-First Search (DFS) ===");
+        Search<String> dfs = new DepthFirstSearch<>(network, source);
+        printRoute(dfs, destination);
 
-        System.out.println("--------------------------------");
+        System.out.println("\n======================\n");
 
-        System.out.println("BFS:");
-        Search<String> bfs = new BreadthFirstSearch<>(graph, "Almaty");
-        outputPath(bfs, "Kyzylorda");
+        System.out.println("=== Breadth-First Search (BFS) ===");
+        Search<String> bfs = new BreadthFirstSearch<>(network, source);
+        printRoute(bfs, destination);
     }
 
-    public static void fillWithoutWeights(UnweightedGraph<String> graph) {
-        graph.addEdge("Almaty", "Astana"); // 16 - 19
-        graph.addEdge("Shymkent", "Atyrau");
-        graph.addEdge("Atyrau", "Astana");
-        graph.addEdge("Almaty", "Shymkent");
-        graph.addEdge("Shymkent", "Astana");
-        graph.addEdge("Astana", "Kostanay");
-        graph.addEdge("Shymkent", "Kyzylorda");
-    }
-
-    public static void fillWithWeights(WeightedGraph<String> graph) {
+    public static void populateGraph(WeightedGraph<String> graph) {
         graph.addEdge("Almaty", "Astana", 2.1);
         graph.addEdge("Shymkent", "Atyrau", 7.8);
         graph.addEdge("Atyrau", "Astana", 7.1);
@@ -45,12 +38,19 @@ public class Main {
         graph.addEdge("Shymkent", "Kyzylorda", 5.4);
     }
 
-    public static void outputPath(Search<String> search, String key) {
-        for (String v : search.pathTo(key)) {
-            System.out.print(v + " -> ");
+    public static void printRoute(Search<String> searchEngine, Vertex<String> target) {
+        Iterable<Vertex<String>> route = searchEngine.pathTo(target);
+        if (route == null) {
+            System.out.println("No route available.");
+            return;
         }
-
-        System.out.println();
+        StringBuilder pathVisualizer = new StringBuilder();
+        for (Vertex<String> vertex : route) {
+            if (pathVisualizer.length() > 0) {
+                pathVisualizer.append(" => ");
+            }
+            pathVisualizer.append(vertex.getData());
+        }
+        System.out.println(pathVisualizer.toString());
     }
 }
-
