@@ -6,4 +6,5 @@ public class Vertex<T> {
 
     // getters&setters constructors
     // equals
+
 }
